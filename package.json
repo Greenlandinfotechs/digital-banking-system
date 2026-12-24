@@ -1,0 +1,16 @@
+{
+  "name": "digital-banking-system",
+  "version": "0.1.0",
+  "description": "Core banking backend for a digital bank, integrated with the NibssByPhoenix interbank sandbox",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "author": "Emmanuel Ayodele",
+  "license": "MIT"
+}
