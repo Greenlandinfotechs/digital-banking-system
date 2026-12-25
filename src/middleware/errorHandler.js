@@ -1,5 +1,12 @@
 const config = require('../config');
 
+// Postgres error codes translated into friendly HTTP responses
+const PG_ERRORS = {
+  23505: { status: 409, code: 'CONFLICT', message: 'Duplicate record' },
+  23503: { status: 400, code: 'BAD_REQUEST', message: 'Related record does not exist' },
+  23514: { status: 400, code: 'BAD_REQUEST', message: 'Value violates a business rule' },
+};
+
 // eslint-disable-next-line no-unused-vars
 module.exports = (err, req, res, next) => {
   let status = err.statusCode || 500;
@@ -7,7 +14,9 @@ module.exports = (err, req, res, next) => {
   let message = err.message || 'Something went wrong';
 
   // Malformed JSON body sent by the client
-  if (err.type === 'entity.parse.failed') {
+    if (PG_ERRORS[err.code]) {
+    ({ status, code, message } = PG_ERRORS[err.code]);
+  } else if (err.type === 'entity.parse.failed') {
     status = 400; code = 'INVALID_JSON'; message = 'Request body is not valid JSON';
   }
 
