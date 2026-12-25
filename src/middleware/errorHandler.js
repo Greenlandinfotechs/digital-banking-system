@@ -13,8 +13,8 @@ module.exports = (err, req, res, next) => {
   let code = err.code || 'INTERNAL_ERROR';
   let message = err.message || 'Something went wrong';
 
-  // Malformed JSON body sent by the client
-    if (PG_ERRORS[err.code]) {
+  // Database rule violations and malformed JSON
+  if (PG_ERRORS[err.code]) {
     ({ status, code, message } = PG_ERRORS[err.code]);
   } else if (err.type === 'entity.parse.failed') {
     status = 400; code = 'INVALID_JSON'; message = 'Request body is not valid JSON';
