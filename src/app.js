@@ -24,10 +24,6 @@ if (config.env !== 'test') app.use(morgan(config.isProduction ? 'combined' : 'de
 app.get('/', (req, res) => res.json({ success: true, message: 'Digital Banking System API' }));
 app.use('/api/v1/health', healthRoutes);
 
-// TEMPORARY: delete before committing
-const AppError = require('./utils/AppError');
-app.get('/api/v1/test/operational', () => { throw AppError.conflict('Customer already has an account'); });
-app.get('/api/v1/test/crash', async () => { throw new Error('DB password is secret123'); });
 
 // Must be last: catch unmatched routes, then format every error
 app.use(notFound);
