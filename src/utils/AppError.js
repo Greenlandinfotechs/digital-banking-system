@@ -12,6 +12,8 @@ class AppError extends Error {
     this.isOperational = true;
   }
 
+  static tooManyRequests(msg = 'Too many requests, please try again later') { return new AppError(msg, 429, 'TOO_MANY_REQUESTS'); }
+  
   static badRequest(msg, details) { return new AppError(msg, 400, 'BAD_REQUEST', details); }
   static unauthorized(msg = 'Authentication required') { return new AppError(msg, 401, 'UNAUTHORIZED'); }
   static forbidden(msg = 'You are not allowed to perform this action') { return new AppError(msg, 403, 'FORBIDDEN'); }
