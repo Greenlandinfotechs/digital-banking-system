@@ -1,7 +1,7 @@
 require('dotenv').config({ quiet: true });
 
 // Fail fast: refuse to start if critical settings are missing
-const required = ['DATABASE_URL', 'JWT_SECRET'];
+const required = ['DATABASE_URL', 'JWT_SECRET', 'NIBSS_API_KEY', 'NIBSS_API_SECRET', 'NIBSS_BANK_CODE'];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
   throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
@@ -23,6 +23,14 @@ const config = {
     issuer: 'digital-banking-system',
   },
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 12,
+  nibss: {
+    baseUrl: process.env.NIBSS_BASE_URL || 'https://nibssbyphoenix.onrender.com',
+    apiKey: process.env.NIBSS_API_KEY,
+    apiSecret: process.env.NIBSS_API_SECRET,
+    bankCode: process.env.NIBSS_BANK_CODE,
+    bankName: process.env.NIBSS_BANK_NAME || 'Digital Bank',
+    timeoutMs: Number(process.env.NIBSS_TIMEOUT_MS) || 70000, // Render free tier can take ~50s to wake up
+  },
 };
 
 config.isProduction = config.env === 'production';
