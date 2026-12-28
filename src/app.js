@@ -7,6 +7,7 @@ const config = require('./config');
 const healthRoutes = require('./routes/health');
 
 const authRoutes = require('./routes/auth.routes');
+const kycRoutes = require('./routes/kyc.routes');
 
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
@@ -26,6 +27,7 @@ if (config.env !== 'test') app.use(morgan(config.isProduction ? 'combined' : 'de
 app.get('/', (req, res) => res.json({ success: true, message: 'Digital Banking System API' }));
 app.use('/api/v1/health', healthRoutes);
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/kyc', kycRoutes);
 
 
 // Must be last: catch unmatched routes, then format every error

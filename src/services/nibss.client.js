@@ -76,6 +76,23 @@ function logCall(method, url, outcome, started) {
   console.log(`[nibss] ${method.toUpperCase()} ${url} -> ${outcome} (${Date.now() - started}ms)`);
 }
 
+/**
+ * The live NIBSS API does not match the PDF docs, and is not consistent with itself:
+ *   validateBvn -> { success, message, data: {...} }
+ *   validateNin -> { message, response: {...} }
+ *   others      -> as documented (unwrapped)
+ * Return the inner payload when one of these envelopes is present, otherwise the body as-is.
+ */
+const ENVELOPE_KEYS = ['data', 'response'];
+
+function unwrap(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
+  for (const key of ENVELOPE_KEYS) {
+    if (body[key] !== undefined && body[key] !== null && typeof body[key] === 'object') return body[key];
+  }
+  return body;
+}
+
 // ---------- Core request ----------
 async function request(method, url, { data, auth = true } = {}, isRetry = false) {
   const started = Date.now();
@@ -83,7 +100,7 @@ async function request(method, url, { data, auth = true } = {}, isRetry = false)
     const headers = auth ? { Authorization: `Bearer ${await getToken()}` } : {};
     const res = await http.request({ method, url, data, headers });
     logCall(method, url, res.status, started);
-    return res.data;
+    return unwrap(res.data);
   } catch (err) {
     if (err instanceof NibssError) throw err; // already translated (e.g. token fetch failed)
     const status = err.response?.status;

@@ -12,4 +12,16 @@ const authLimiter = rateLimit({
   handler: (req, res, next) => next(AppError.tooManyRequests('Too many attempts, please try again in 15 minutes')),
 });
 
-module.exports = { authLimiter };
+/** 5 failed KYC attempts per hour per customer, to stop people guessing other people's BVNs. */
+const kycLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => req.customer.id, // per customer, not per IP (runs after authenticate)
+  skip: () => process.env.NODE_ENV === 'test',
+  handler: (req, res, next) => next(AppError.tooManyRequests('Too many verification attempts, please try again in an hour')),
+});
+
+module.exports = { authLimiter, kycLimiter };

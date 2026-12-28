@@ -1,13 +1,16 @@
 require('dotenv').config({ quiet: true });
 
 // Fail fast: refuse to start if critical settings are missing
-const required = ['DATABASE_URL', 'JWT_SECRET', 'NIBSS_API_KEY', 'NIBSS_API_SECRET', 'NIBSS_BANK_CODE'];
+const required = ['DATABASE_URL', 'JWT_SECRET', 'NIBSS_API_KEY', 'NIBSS_API_SECRET', 'NIBSS_BANK_CODE', 'KYC_ENCRYPTION_KEY'];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
   throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
 }
 if (process.env.JWT_SECRET.length < 32) {
   throw new Error('JWT_SECRET must be at least 32 characters long');
+}
+if (!/^[0-9a-fA-F]{64}$/.test(process.env.KYC_ENCRYPTION_KEY)) {
+  throw new Error('KYC_ENCRYPTION_KEY must be 64 hex characters (32 bytes)');
 }
 
 const config = {
@@ -23,6 +26,7 @@ const config = {
     issuer: 'digital-banking-system',
   },
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 12,
+  kycEncryptionKey: process.env.KYC_ENCRYPTION_KEY,
   nibss: {
     baseUrl: process.env.NIBSS_BASE_URL || 'https://nibssbyphoenix.onrender.com',
     apiKey: process.env.NIBSS_API_KEY,
