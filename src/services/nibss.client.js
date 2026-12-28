@@ -80,10 +80,11 @@ function logCall(method, url, outcome, started) {
  * The live NIBSS API does not match the PDF docs, and is not consistent with itself:
  *   validateBvn -> { success, message, data: {...} }
  *   validateNin -> { message, response: {...} }
- *   others      -> as documented (unwrapped)
+ *   createAccount -> { message, account: {...} }
+ *   others      -> unwrapped (see scripts/nibss-probe.js for the recorded shapes)
  * Return the inner payload when one of these envelopes is present, otherwise the body as-is.
  */
-const ENVELOPE_KEYS = ['data', 'response'];
+const ENVELOPE_KEYS = ['data', 'response', 'account'];
 
 function unwrap(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
@@ -131,13 +132,15 @@ module.exports = {
   validateNin: (nin) => request('post', '/api/validateNin', { data: { nin } }),
 
   // Accounts
+    // Live API only accepts lowercase kycType ("bvn" / "nin"); uppercase returns a misleading 500
   createAccount: ({ kycType, kycID, dob }) =>
-    request('post', '/api/account/create', { data: { kycType, kycID, dob } }),
+    request('post', '/api/account/create', { data: { kycType: String(kycType).toLowerCase(), kycID, dob } }),
   nameEnquiry: (accountNumber) => request('get', `/api/account/name-enquiry/${enc(accountNumber)}`),
   getBalance: (accountNumber) => request('get', `/api/account/balance/${enc(accountNumber)}`),
   listAccounts: () => request('get', '/api/accounts'),
 
-  // Transfers. amount is in NAIRA as a string, e.g. "1500" (NIBSS contract)
+  // Transfers. amount is in NAIRA as a string, e.g. "1500" or "1.50" (kobo accepted).
+  // Live response: { reference, senderAccount, receiverAccount, amount, status }
   transfer: ({ from, to, amount }) =>
     request('post', '/api/transfer', { data: { from, to, amount: String(amount) } }),
   getTransaction: (transactionId) => request('get', `/api/transaction/${enc(transactionId)}`),

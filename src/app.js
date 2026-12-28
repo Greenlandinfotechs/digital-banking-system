@@ -8,6 +8,7 @@ const healthRoutes = require('./routes/health');
 
 const authRoutes = require('./routes/auth.routes');
 const kycRoutes = require('./routes/kyc.routes');
+const accountRoutes = require('./routes/account.routes');
 
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
@@ -28,6 +29,7 @@ app.get('/', (req, res) => res.json({ success: true, message: 'Digital Banking S
 app.use('/api/v1/health', healthRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/kyc', kycRoutes);
+app.use('/api/v1/accounts', accountRoutes);
 
 
 // Must be last: catch unmatched routes, then format every error
