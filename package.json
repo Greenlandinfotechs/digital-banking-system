@@ -15,7 +15,8 @@
     "migrate:rollback": "knex migrate:rollback --all",
     "migrate:status": "knex migrate:status",
     "migrate:make": "knex migrate:make",
-    "nibss:check": "node scripts/nibss-check.js"
+    "nibss:check": "node scripts/nibss-check.js",
+    "nibss:probe": "node scripts/nibss-probe.js"
   },
   "author": "Emmanuel Ayodele",
   "license": "MIT",
