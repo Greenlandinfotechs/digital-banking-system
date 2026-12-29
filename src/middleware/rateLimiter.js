@@ -24,4 +24,15 @@ const kycLimiter = rateLimit({
   handler: (req, res, next) => next(AppError.tooManyRequests('Too many verification attempts, please try again in an hour')),
 });
 
-module.exports = { authLimiter, kycLimiter };
+/** 10 transfer attempts per minute per customer: slows down scripted abuse of a stolen session. */
+const transferLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => req.customer.id,
+  skip: () => process.env.NODE_ENV === 'test',
+  handler: (req, res, next) => next(AppError.tooManyRequests('Too many transfers in a short time, please wait a minute')),
+});
+
+module.exports = { authLimiter, kycLimiter, transferLimiter };

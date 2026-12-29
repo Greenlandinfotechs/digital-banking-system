@@ -27,12 +27,13 @@ function assertBalanced(entries) {
 }
 
 /**
- * @param trx          Knex transaction
- * @param transaction  row for the transactions table (reference, type, status, amount, ...)
- * @param entries      [{ accountId | glCode, direction: 'DEBIT'|'CREDIT', amount (kobo), narration }]
- * @returns the inserted transaction row
+ * Posts balanced entries against an EXISTING transaction row (used for the later legs of a
+ * transfer: settlement, delivery to the recipient, or a reversal).
+ * @param trx            Knex transaction
+ * @param transactionId  id of the row in the transactions table
+ * @param entries        [{ accountId | glCode, direction: 'DEBIT'|'CREDIT', amount (kobo), narration }]
  */
-async function postTransaction(trx, transaction, entries) {
+async function postEntries(trx, transactionId, entries) {
   assertBalanced(entries);
 
   // 1. Lock every affected account in a consistent order (prevents deadlocks)
@@ -51,10 +52,7 @@ async function postTransaction(trx, transaction, entries) {
   for (const id of accountIds) if (!accountById.has(id)) throw new Error(`Account ${id} not found`);
   for (const code of glCodes) if (!glByCode.has(code)) throw new Error(`GL account ${code} not found`);
 
-  // 2. Insert the business event
-  const [txRow] = await trx('transactions').insert(transaction).returning('*');
-
-  // 3. Apply each entry and record the running balance
+  // 2. Apply each entry and record the running balance
   const ledgerRows = [];
   for (const entry of entries) {
     if (entry.accountId) {
@@ -64,16 +62,16 @@ async function postTransaction(trx, transaction, entries) {
       if (newBalance < 0) throw AppError.badRequest('Insufficient funds');
       account.ledger_balance = newBalance;
       account.available_balance += signed(entry);
-      ledgerRows.push({ transaction_id: txRow.id, account_id: account.id, direction: entry.direction, amount: entry.amount, balance_after: newBalance, narration: entry.narration });
+      ledgerRows.push({ transaction_id: transactionId, account_id: account.id, direction: entry.direction, amount: entry.amount, balance_after: newBalance, narration: entry.narration });
     } else {
       const gl = glByCode.get(entry.glCode);
       gl.balance += signed(entry);
-      ledgerRows.push({ transaction_id: txRow.id, gl_account_id: gl.id, direction: entry.direction, amount: entry.amount, balance_after: gl.balance, narration: entry.narration });
+      ledgerRows.push({ transaction_id: transactionId, gl_account_id: gl.id, direction: entry.direction, amount: entry.amount, balance_after: gl.balance, narration: entry.narration });
     }
   }
   await trx('ledger_entries').insert(ledgerRows);
 
-  // 4. Save the new cached balances
+  // 3. Save the new cached balances
   for (const a of accountById.values()) {
     await trx('accounts').where({ id: a.id })
       .update({ ledger_balance: a.ledger_balance, available_balance: a.available_balance, updated_at: trx.fn.now() });
@@ -81,8 +79,20 @@ async function postTransaction(trx, transaction, entries) {
   for (const g of glByCode.values()) {
     await trx('gl_accounts').where({ id: g.id }).update({ balance: g.balance, updated_at: trx.fn.now() });
   }
+}
 
+/**
+ * Creates a transaction row AND posts its first balanced entries, in the caller's database transaction.
+ * @param trx          Knex transaction
+ * @param transaction  row for the transactions table (reference, type, status, amount, ...)
+ * @param entries      see postEntries
+ * @returns the inserted transaction row
+ */
+async function postTransaction(trx, transaction, entries) {
+  assertBalanced(entries); // check before inserting anything
+  const [txRow] = await trx('transactions').insert(transaction).returning('*');
+  await postEntries(trx, txRow.id, entries);
   return txRow;
 }
 
-module.exports = { postTransaction, assertBalanced };
+module.exports = { postTransaction, postEntries, assertBalanced };
