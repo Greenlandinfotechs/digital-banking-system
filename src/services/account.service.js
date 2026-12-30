@@ -112,4 +112,24 @@ async function getMyAccount(customerId) {
   return toPublicAccount(account);
 }
 
-module.exports = { openAccount, getMyAccount, toPublicAccount };
+async function getBalance(customerId) {
+  const account = await db('accounts').where({ customer_id: customerId }).first();
+  if (!account) throw AppError.notFound('You do not have an account yet. Open one with POST /api/v1/accounts');
+
+  // Money already taken from the balance but still waiting for NIBSS confirmation
+  const [{ pending }] = await db('transactions')
+    .where({ source_account: account.account_number, status: 'PENDING' })
+    .sum({ pending: 'amount' });
+
+  return {
+    accountNumber: account.account_number,
+    accountName: account.account_name,
+    currency: account.currency,
+    ledgerBalance: toNaira(account.ledger_balance),
+    availableBalance: toNaira(account.available_balance),
+    pendingOutgoing: toNaira(pending || 0),
+    asOf: new Date().toISOString(),
+  };
+}
+
+module.exports = { openAccount, getMyAccount, getBalance, toPublicAccount };

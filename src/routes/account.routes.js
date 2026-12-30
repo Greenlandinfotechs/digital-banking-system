@@ -9,5 +9,6 @@ router.use(authenticate); // every account route needs a logged-in customer
 
 router.post('/', controller.open);
 router.get('/me', controller.me);
+router.get('/me/balance', controller.balance);
 
 module.exports = router;

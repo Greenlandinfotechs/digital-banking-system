@@ -11,3 +11,8 @@ exports.me = async (req, res) => {
   const account = await accountService.getMyAccount(req.customer.id);
   res.json({ success: true, data: { account } });
 };
+
+exports.balance = async (req, res) => {
+  const balance = await accountService.getBalance(req.customer.id);
+  res.json({ success: true, data: { balance } });
+};

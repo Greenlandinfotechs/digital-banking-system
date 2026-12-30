@@ -30,11 +30,19 @@ const SETTLEMENT = 'NIBSS_SETTLEMENT';
 
 const isOwnBank = (accountNumber) => accountNumber.startsWith(config.nibss.bankCode);
 
+const PUBLIC_TYPE = {
+  INTRA_TRANSFER: 'INTRA_BANK',
+  INTER_TRANSFER_OUT: 'INTER_BANK',
+  INTER_TRANSFER_IN: 'INTER_BANK',
+  ACCOUNT_OPENING: 'ACCOUNT_OPENING',
+  REVERSAL: 'REVERSAL',
+};
+
 function toPublicTransfer(tx) {
   return {
     reference: tx.reference,
     status: tx.status,
-    type: tx.type === 'INTRA_TRANSFER' ? 'INTRA_BANK' : 'INTER_BANK',
+    type: PUBLIC_TYPE[tx.type] || tx.type,
     amount: toNaira(tx.amount),
     currency: tx.currency,
     narration: tx.narration,
@@ -245,4 +253,4 @@ async function availableBalance(customerId) {
   return account ? toNaira(account.available_balance) : null;
 }
 
-module.exports = { nameEnquiry, transfer, completeTransfer, failTransfer, toPublicTransfer, availableBalance };
+module.exports = { nameEnquiry, transfer, completeTransfer, failTransfer, toPublicTransfer, availableBalance, PUBLIC_TYPE };
