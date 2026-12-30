@@ -16,7 +16,10 @@
     "migrate:status": "knex migrate:status",
     "migrate:make": "knex migrate:make",
     "nibss:check": "node scripts/nibss-check.js",
-    "nibss:probe": "node scripts/nibss-probe.js"
+    "nibss:probe": "node scripts/nibss-probe.js",
+    "reconcile": "node scripts/reconcile.js",
+    "nibss:simulate-inward": "node scripts/simulate-inward.js",
+    "nibss:register-webhook": "node scripts/register-webhook.js"
   },
   "author": "Emmanuel Ayodele",
   "license": "MIT",
