@@ -11,6 +11,7 @@ const kycRoutes = require('./routes/kyc.routes');
 const accountRoutes = require('./routes/account.routes');
 const transferRoutes = require('./routes/transfer.routes');
 const transactionRoutes = require('./routes/transaction.routes');
+const webhookRoutes = require('./routes/webhook.routes');
 
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
@@ -34,6 +35,7 @@ app.use('/api/v1/kyc', kycRoutes);
 app.use('/api/v1/accounts', accountRoutes);
 app.use('/api/v1/transfers', transferRoutes);
 app.use('/api/v1/transactions', transactionRoutes);
+app.use('/api/v1/webhooks', webhookRoutes);
 
 
 // Must be last: catch unmatched routes, then format every error
